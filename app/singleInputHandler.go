@@ -5,17 +5,17 @@ import (
 	"github.com/Fsyahputra/web-leasing-notif-service/repo"
 )
 
-type WASingleInputHandler struct {
+type SingleInputNotifier struct {
 	Sender Sender
 	Usrp   repo.UserRepo
 }
 
-func (sh *WASingleInputHandler) Handle(data SingleInputLogData) error {
+func (sh *SingleInputNotifier) Handle(data SingleInputLogData) error {
 	userName, err := sh.Usrp.GetUserName(data.Uuid)
 	if err != nil {
 		return err
 	}
-	header := makeBold("Log Aktivitas Pengguna 📋")
+	header := MakeBold("Log Aktivitas Pengguna 📋")
 	message := fmt.Sprintf(
 		`
 		%s
@@ -35,7 +35,7 @@ func (sh *WASingleInputHandler) Handle(data SingleInputLogData) error {
 		message += fmt.Sprintf("\nPenyebab Error : %s\n\n", data.ErrorCause)
 	}
 
-	header2 := makeBold("Data Kendaraan 🏍️/🚘")
+	header2 := MakeBold("Data Kendaraan 🏍️/🚘")
 	message += fmt.Sprintf("\n%s\n", header2)
 	message += fmt.Sprintf(
 		`
@@ -57,12 +57,12 @@ func (sh *WASingleInputHandler) Handle(data SingleInputLogData) error {
 
 }
 
-type SingleInputLogger struct {
+type SingleInputDbLogger struct {
 	Vrp  repo.VehicleLogRepo
 	Usrp repo.UserRepo
 }
 
-func (sl *SingleInputLogger) Handle(data SingleInputLogData) error {
+func (sl *SingleInputDbLogger) Handle(data SingleInputLogData) error {
 	leasing, err := sl.Usrp.GetLeasing(data.Uuid)
 	if err != nil {
 		return err
@@ -85,7 +85,7 @@ type SingleInputFileLogger struct {
 
 func (sl *SingleInputFileLogger) Handle(data SingleInputLogData) error {
 	fmtMsg := fmt.Sprintf(
-		`TimeStamp: %s | UUID: %s | Phone: %s | Nopol: %s | Noka: %s | Cabang: %s | ErrorCause: %s`,
+		`TimeStamp: %s | UUID: %s | Phone: %s | Nopol: %s | Noka: %s | Cabang: %s | ErrorCause: %s | Action: INPUT`,
 		fmt.Sprintf("%v", data.TimeStamp),
 		data.Uuid,
 		data.Phone,
